@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Admin</h1>
+<div class="card row"><input id="key" type="password" placeholder="Admin key"><button class="p" onclick="load()">Open</button></div>
+<div id="box" hidden>
+<div class="card"><h2>Create account</h2><div class="row"><input id="nm" placeholder="Student name"><select id="gr"></select><button class="p" onclick="mk()">Generate password</button></div>
+<p id="out" class="big tm"></p><p class="mu">Shown once. It works for a single login, then that device stays logged in.</p></div>
+<div class="card sc"><h2>Accounts</h2><table id="tb"></table></div></div>
+<script src="config.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#gr').innerHTML=[3,4,5,6,7,8,9,10,11,12].map(g=>`<option>${g}</option>`).join('');
+const call=async(p,m='GET',b)=>{const r=await fetch(API_URL+p,{method:m,headers:{'Content-Type':'application/json','x-admin-key':$('#key').value},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
+async function load(){try{const l=await call('/admin/accounts');$('#box').hidden=false;
+$('#tb').innerHTML='<tr><th>Name</th><th>Grade</th><th>Status</th><th></th></tr>'+(l.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.grade}</td><td>${c.used?'logged in':'unused'}</td><td><button onclick="rm('${c.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=4>None yet.</td></tr>')}catch(e){alert(e.message)}}
+async function mk(){const n=$('#nm').value.trim();if(!n)return;const r=await call('/admin/accounts','POST',{name:n,grade:+$('#gr').value});await load();$('#out').textContent=r.code}
+async function rm(id){if(confirm('Delete this account? A logged-in device will be logged out.')){await call('/admin/accounts/'+id,'DELETE');load()}}
+</script></main></body></html>
