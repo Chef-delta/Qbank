@@ -1,0 +1,6 @@
+# Firebase credentials
+*firebase-adminsdk*.json
+
+# Environment files
+.env
+.env.*

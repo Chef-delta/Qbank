@@ -9,7 +9,7 @@ app.use(cors({ origin: process.env.FRONTEND_ORIGIN }));
 
 const h = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const codeHash = (c) => h(String(c).trim().toUpperCase());
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => { console.error(e); res.status(500).json({ error: 'Server error' }); });
+const wrap = (fn) => (req, res, next) => fn(req, res, next).catch((e) => { console.error(e); res.status(500).json({ error: 'Server error' }); });
 
 // --- tiny login rate limit: 10 failed tries / 15 min / IP
 const fails = new Map();
